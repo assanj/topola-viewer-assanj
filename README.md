@@ -1,15 +1,50 @@
-# Topola Genealogy Viewer
+# Topola Genealogy Viewer — GrandaFamilio fork
 
 [![Node.js CI](https://github.com/PeWu/topola-viewer/actions/workflows/node.js.yml/badge.svg)](https://github.com/PeWu/topola-viewer/actions/workflows/node.js.yml)
 
 View your genealogy data using an interactive chart.
 
-Website: https://pewu.github.io/topola-viewer
+- Upstream project: <https://github.com/PeWu/topola-viewer>
+- **Fork site (GitHub Pages):** <https://assanj.github.io/topola-viewer_assanj/>
+- **Upstream pull request (relative media paths):**
+  <https://github.com/PeWu/topola-viewer/pull/371>
 
-> **GrandaFamilio fork:** this fork publishes its own build at
-> https://assanj.github.io/topola-viewer_assanj/. See
-> [docs/PAGES_DEPLOY.md](docs/PAGES_DEPLOY.md) for the repository layout, local
-> build and GitHub Actions deployment.
+> **For AI agents and new contributors — read this first**
+>
+> - This fork publishes a custom **GrandaFamilio** build of Topola Viewer to
+>   GitHub Pages. The published site is the **`gh-pages`** branch: static build
+>   (`index.html`, `assets/`) + site data (`my.ged`, `pics/`) + `.nojekyll`.
+> - The source of truth for the site is **`master`**: viewer code + a custom
+>   index shell in `pages/` + the GitHub Actions workflow
+>   `.github/workflows/pages-grandafamilio.yml`.
+> - **Deploy** = push to `master` (or run the `Deploy GrandaFamilio site`
+>   workflow manually). The workflow builds `dist/`, applies
+>   `pages/index.template.html`, reuses `my.ged`/`pics/` from the current
+>   `gh-pages`, and publishes the result back to `gh-pages`.
+> - Do **not** edit `gh-pages` by hand for code changes (it gets replaced by the
+>   next deploy). Do **not** run `npm run deploy` — it targets upstream
+>   `origin`. Do **not** set `VITE_GOOGLE_ANALYTICS=false` for this site: the
+>   app calls `window.gtag()` and the GA snippet in `pages/index.template.html`
+>   (counter `G-32GXR2WF6S777`) provides it.
+> - The upstream-only feature lives on branch `feat/hosted-relative-media-paths`
+>   (PR #371). Keep it separate from the fork's deployment tooling in `master`.
+> - More detail: [`docs/PAGES_DEPLOY.md`](docs/PAGES_DEPLOY.md) (deployment),
+>   [`docs/RELATIVE_IMAGE_PATHS_DESIGN.md`](docs/RELATIVE_IMAGE_PATHS_DESIGN.md)
+>   (relative media paths).
+>
+> **Short commands**
+>
+> ```bash
+> npm ci                          # install
+> npm start                       # dev server on http://localhost:3000
+> npm run build                   # production build -> dist/
+> npm test                        # unit tests (vitest)
+> gh workflow run pages-grandafamilio.yml \
+>   --repo assanj/topola-viewer_assanj --ref master   # deploy
+> ```
+>
+> On the author's machine the system `node` is v18 and does not work for this
+> project — use Node 24 (`nvm use 24`, see [Requirements](#requirements)).
 
 <p align="center">
   <a href="https://pewu.github.io/topola-viewer/#/view?url=http%3A%2F%2Fgenpol.com%2Fmodule-Downloads-prep_hand_out-lid-32.html">
@@ -17,11 +52,364 @@ Website: https://pewu.github.io/topola-viewer
   </a>
 </p>
 
-If you find this project useful, consider buying me a coffee.
+If you find the upstream project useful, consider buying the author a coffee.
 
 [![buy me a coffee](https://www.buymeacoffee.com/assets/img/custom_images/yellow_img.png)](https://www.buymeacoffee.com/pewu)
 
-## Features
+## What this fork adds
+
+1. **Relative media paths for GEDCOM loaded from a URL (upstream PR #371).**
+   MyHeritage-style exports reference photos relative to the tree folder
+   (`2 FILE pics/photo.jpg`). When a GEDCOM is loaded from a URL, such paths are
+   now resolved against the directory containing the GEDCOM file (root-relative
+   `/pics/...` paths resolve against the site root; absolute URLs are kept). The
+   implementation threads an `imageBaseUrl` through
+   `loadFromUrl → prepareData → convertGedcom → filterImages` and passes it to
+   `resolveFileUrl()` in the side panel (`Details`, `Events`). Raw GEDCOM
+   entries are not modified. See
+   [`docs/RELATIVE_IMAGE_PATHS_DESIGN.md`](docs/RELATIVE_IMAGE_PATHS_DESIGN.md).
+2. **GrandaFamilio index shell.** The stock Topola `index.html` is replaced at
+   build time with [`pages/index.template.html`](pages/index.template.html):
+   Russian UI language, GrandaFamilio title/meta tags, Google Analytics counter
+   `G-32GXR2WF6S777`, Yandex.Metrika `95582540`, custom favicons, and a loading
+   splash. [`pages/patch-index.mjs`](pages/patch-index.mjs) injects the hashed
+   Vite `<script>`/`<link>` asset tags from the freshly built `dist/index.html`.
+3. **GitHub Pages deployment via GitHub Actions.**
+   [`.github/workflows/pages-grandafamilio.yml`](.github/workflows/pages-grandafamilio.yml)
+   builds `master`, applies the custom index, copies `my.ged`/`pics/` from the
+   current `gh-pages` branch and pushes the site back to `gh-pages`.
+4. **Site data in the `gh-pages` branch.** `my.ged` and `pics/` (617 photos,
+   ~230 MB) are stored only in `gh-pages`, not in `master`. The workflow checks
+   out `gh-pages` into `_site_data/` before publishing and copies them into the
+   new site, so the data survives every deploy.
+
+## Repository map
+
+| Path / branch                               | What it is                                                                                                                              |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `master`                                    | Buildable fork state: upstream code + PR #371 changes + GrandaFamilio deployment tooling. This is what the deploy workflow builds.      |
+| `feat/hosted-relative-media-paths`          | Upstream feature branch for [PR #371](https://github.com/PeWu/topola-viewer/pull/371). Keep fork-only tooling out of it.                |
+| `gh-pages`                                  | Published site: `index.html`, `assets/`, `favicon.*`, `my.ged`, `pics/`, `.nojekyll`. Also the source of site data for the next deploy. |
+| `src/`                                      | Topola Viewer source code.                                                                                                              |
+| `src/util/gedcom_util.ts`                   | `TopolaData`, `resolveFileUrl()`, `convertGedcom()`, image filtering (contains the PR #371 logic).                                      |
+| `src/datasource/load_data.ts`               | `loadFromUrl()`, `prepareData()`, `loadAndPrepareFile()`; derives `imageBaseUrl` from the GEDCOM URL.                                   |
+| `tests/`                                    | Playwright E2E/visual tests (`tests/details_visual.spec.ts` etc.). Unit tests live next to sources (`*.spec.ts`).                       |
+| `pages/index.template.html`                 | GrandaFamilio HTML shell (title, meta, GA `G-32GXR2WF6S777`, Yandex.Metrika `95582540`, loading splash).                                |
+| `pages/patch-index.mjs`                     | Post-build script: injects hashed `./assets/...` tags into the template and writes `dist/index.html`.                                   |
+| `pages/favicon.png`, `pages/favicon.svg`    | GrandaFamilio favicons copied into `dist/`.                                                                                             |
+| `.github/workflows/pages-grandafamilio.yml` | Fork deploy workflow (push to `master` or `workflow_dispatch`).                                                                         |
+| `.github/workflows/node.js.yml`             | Upstream CI (prettier, lint, build, unit tests, Playwright E2E/visual).                                                                 |
+| `docs/PAGES_DEPLOY.md`                      | Deployment documentation (layout, build, data, verification).                                                                           |
+| `docs/RELATIVE_IMAGE_PATHS_DESIGN.md`       | Design note for the relative media paths feature.                                                                                       |
+| `public/`                                   | Static files copied by Vite (`favicon.png` is overridden by `pages/favicon.*` during the fork build).                                   |
+| `dist/`                                     | Build output, git-ignored. Created by `npm run build`.                                                                                  |
+
+## Requirements
+
+- **Node.js 24** (CI uses Node 24.x; locally the repo is built with
+  `~/.nvm/versions/node/v24.15.0` on the author's machine). The system `node`
+  there is v18 and fails on Vite/Vitest (`node:util` has no `styleText`) —
+  always select Node 24 first:
+
+  ```bash
+  export PATH="$HOME/.nvm/versions/node/v24.15.0/bin:$PATH"
+  # or: nvm use 24
+  ```
+
+- npm (comes with Node).
+- Optional: `gh` CLI for workflow dispatch and GitHub API checks.
+- Optional: Chromium for Playwright tests (`npx playwright install chromium`).
+
+## Local development
+
+```bash
+git clone https://github.com/assanj/topola-viewer_assanj.git
+cd topola-viewer_assanj
+git checkout master
+npm ci
+npm start
+```
+
+Vite starts a dev server at <http://localhost:3000> (it opens the browser
+automatically; `--no-open` disables that). Without data the viewer shows the
+intro page where a `.ged` file can be uploaded.
+
+To open a tree from the dev server, point the viewer at a GEDCOM URL:
+
+```bash
+VITE_STATIC_URL=https://grandafamilio.ru/f/my.ged npm start
+```
+
+To reproduce the GitHub Pages setup locally, put `my.ged` and `pics/` into the
+repository root (they are **untracked**, do not commit them) and run:
+
+```bash
+VITE_STATIC_URL=my.ged npm start
+```
+
+Notes:
+
+- `VITE_STATIC_URL=my.ged` is a **relative URL**: the browser resolves it
+  against the page (`http://localhost:3000/my.ged`). In production it resolves
+  to `https://assanj.github.io/topola-viewer_assanj/my.ged`.
+- `VITE_STATIC_URL` puts the viewer into single-tree mode (no intro page).
+
+## Build
+
+### Standard build
+
+```bash
+npm ci
+npm run build      # runs: tsc && vite build
+```
+
+The result is `dist/` (static HTML/JS/CSS; no server-side code). `dist/` is
+git-ignored. `npm run preview` serves `dist/` locally.
+
+### Single-tree build (embedded GEDCOM URL)
+
+```bash
+VITE_STATIC_URL=https://example.org/sample.ged npm run build
+```
+
+Relative value (as used for GitHub Pages):
+
+```bash
+VITE_STATIC_URL=my.ged npm run build
+```
+
+`VITE_STATIC_URL` is compiled into the JS bundle by Vite
+(`import.meta.env.VITE_STATIC_URL`). At runtime the viewer loads that URL as the
+GEDCOM source, with `handleCors:false` (the GEDCOM must be on the same origin or
+serve CORS headers). If `VITE_STATIC_URL` is **not** set at build time, the
+viewer also reads `<meta name="topola-static-url" content="...">` from
+`index.html`; an empty/placeholder value means "normal mode with intro page".
+
+Environment variables:
+
+| Variable                        | Effect                                                                                                                                                           |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `VITE_STATIC_URL`               | GEDCOM URL for single-tree mode (absolute or relative).                                                                                                          |
+| `VITE_GOOGLE_ANALYTICS=false`   | Replaces `src/util/analytics.ts` with a no-op and strips the Google Analytics block from the stock index. **Do not use for the GrandaFamilio site** — see below. |
+| `VITE_GIT_SHA`, `VITE_GIT_TIME` | Filled automatically by `vite.config.mts` from git.                                                                                                              |
+
+### GrandaFamilio production build (what the workflow does)
+
+This is the exact sequence for the GitHub Pages site:
+
+```bash
+# 1. Build the viewer with the tree next to index.html
+VITE_STATIC_URL=my.ged npm run build
+
+# 2. Replace the stock Topola index.html with the GrandaFamilio shell.
+#    patch-index.mjs extracts the hashed ./assets/... script/link tags from
+#    dist/index.html and injects them into pages/index.template.html.
+node pages/patch-index.mjs dist/index.html pages/index.template.html
+
+# 3. Favicons
+cp -f pages/favicon.png pages/favicon.svg dist/
+
+# 4. Site data (taken from gh-pages/_site_data in the workflow)
+cp my.ged dist/my.ged
+cp -a pics dist/pics
+
+# 5. Disable Jekyll processing on GitHub Pages
+touch dist/.nojekyll
+```
+
+`dist/` is now the complete site and can be published to `gh-pages`.
+
+Important:
+
+- **Never hard-code the hashed asset filenames** (`assets/index-<hash>.js`).
+  They change on every build; `pages/patch-index.mjs` injects the current ones
+  and fails if it cannot find at least one stylesheet + one module script tag.
+- `pages/index.template.html` **must keep the Google Analytics snippet**
+  (`G-32GXR2WF6S777`): it defines `window.gtag()`, which Topola's
+  `analyticsEvent()` calls on load. Removing it breaks loading with
+  `window.gtag is not a function`. This is why the build must **not** use
+  `VITE_GOOGLE_ANALYTICS=false` either (that would turn app analytics into a
+  no-op and stop sending events to the GrandaFamilio counter).
+- `meta name="topola-static-url" content="my.ged"` is in the template as a
+  runtime fallback; the `VITE_STATIC_URL=my.ged` value baked into the JS has
+  priority anyway.
+
+### Build without Google Analytics (upstream option)
+
+For a stock Topola build without analytics:
+
+```bash
+VITE_GOOGLE_ANALYTICS=false npm run build
+```
+
+(Do not combine with the GrandaFamilio index unless you also handle missing
+`window.gtag`.)
+
+## Checks and tests
+
+Match CI (`node.js.yml`):
+
+```bash
+npx prettier --check "{src,tests,docs}/**/*.{ts,tsx,json,md}" "*.md"
+npm run lint
+npm run build
+npm test                            # vitest unit tests
+npx tsc --noEmit
+npx tsc -p tests/tsconfig.json --noEmit
+npm run test:e2e                    # Playwright E2E (needs Chromium)
+npm run test:visual                 # Playwright visual/screenshot tests
+```
+
+`npm run test:visual:update` refreshes the visual snapshots. Playwright tests
+use `webServer` from `playwright.config.ts` (dev server on port 3000; in CI it
+uses `vite preview`, so CI must run after `npm run build`).
+
+For the fork's Pages changes, relevant tests are in
+`src/util/gedcom_util.spec.ts` and `src/datasource/load_data.spec.ts`
+(`resolveFileUrl` base URL cases, `convertGedcom` with `imageBaseUrl`,
+`loadFromUrl` GEDCOM-directory derivation).
+
+## GitHub Pages deployment
+
+### How Pages is configured
+
+- GitHub Pages URL: **<https://assanj.github.io/topola-viewer_assanj/>**
+- Repository settings → Pages: **Deploy from a branch**, branch **`gh-pages`**,
+  folder **`/`** (legacy branch deployment, no `actions/deploy-pages`).
+- `.nojekyll` is present in the branch so GitHub serves files as-is.
+
+### How the workflow works
+
+[`.github/workflows/pages-grandafamilio.yml`](.github/workflows/pages-grandafamilio.yml):
+
+- Triggers: `push` to `master`, and `workflow_dispatch` (manual run).
+- Permissions: `contents: write` (needed to push `gh-pages`).
+- Concurrency group `grandafamilio-pages` (cancels in-progress duplicate runs).
+
+Steps:
+
+1. `actions/checkout@v7` — checkouts `master`.
+2. `actions/checkout@v7` with `ref: gh-pages`, `path: _site_data` — gets the
+   current site, in particular `_site_data/my.ged` and `_site_data/pics/`.
+3. `actions/setup-node@v6` — Node 24.x with npm cache.
+4. `npm ci`.
+5. `npm run build` with `VITE_STATIC_URL=my.ged`.
+6. `node pages/patch-index.mjs dist/index.html pages/index.template.html`.
+7. Copies favicons, `my.ged`, `pics/`, adds `.nojekyll`.
+8. Sets the remote URL with `GITHUB_TOKEN` and runs
+   `npx gh-pages -d dist -m "Deploy GrandaFamilio site (<sha>)" -u ...` — pushes
+   the new `gh-pages` commit.
+
+The workflow lives on `master`; it does not touch `origin` (upstream PeWu) —
+only the fork.
+
+### Manual deploy
+
+- GitHub UI: **Actions → Deploy GrandaFamilio site → Run workflow** (branch
+  `master`).
+- CLI:
+
+  ```bash
+  gh workflow run pages-grandafamilio.yml \
+    --repo assanj/topola-viewer_assanj --ref master
+  gh run list --repo assanj/topola-viewer_assanj --workflow pages-grandafamilio.yml
+  ```
+
+After the workflow succeeds, GitHub Pages rebuilds from the updated `gh-pages`
+branch (usually 1–2 minutes).
+
+### Updating site data (`my.ged` and photos)
+
+`my.ged` and `pics/` live in the **`gh-pages`** branch only (not in `master`).
+The workflow reads them from the `_site_data` checkout and copies them into the
+new deploy. To change them:
+
+- edit/upload files in the `gh-pages` branch on GitHub (branch selector →
+  `gh-pages` → **Add file → Upload files**), or
+- check out `gh-pages` locally, replace `my.ged` and/or `pics/`, commit and
+  push; the next workflow run will pick them up, or
+- on the author's machine, use `4/deploy-pages.sh` (stages `dist` +
+  `geds/my.ged`
+  - `media/pics` and pushes `gh-pages` directly).
+
+The viewer expects:
+
+- `my.ged` at the site root (same directory as `index.html`);
+- either **relative** `FILE` paths inside the GEDCOM (`2 FILE pics/photo.jpg`,
+  resolved against the GEDCOM directory — this is PR #371), **root-relative**
+  paths (`2 FILE /pics/photo.jpg`), or **absolute** URLs
+  (`2 FILE https://grandafamilio.ru/pics/photo.jpg`). Currently the published
+  `my.ged` uses absolute URLs to `grandafamilio.ru`.
+
+If you rename `pics` in the GEDCOM, rename the folder in `gh-pages` the same
+way; paths are case-sensitive on Pages/Linux.
+
+### Customising the index
+
+Edit `pages/index.template.html` and commit to `master`. Keep the
+`{{ASSET_TAGS}}` placeholder — `pages/patch-index.mjs` replaces it with the
+built asset tags. Other important bits:
+
+- `<meta name="topola-static-url" content="my.ged">` — runtime GEDCOM URL
+  fallback;
+- Google Analytics `G-32GXR2WF6S777` snippet (also defines `window.gtag`);
+- Yandex.Metrika `95582540`;
+- inline splash CSS/`#gf-splash` shown until React replaces `#root`.
+
+To change the GA counter for the site, change both `gtag/js?id=...` and
+`gtag('config', '...')` in the template. Do not remove the function `gtag`.
+
+### Verifying a deployment
+
+```bash
+gh api repos/assanj/topola-viewer_assanj/pages/builds/latest --jq .status
+# -> built
+
+curl -s https://assanj.github.io/topola-viewer_assanj/ | grep -E \
+  '<title>|G-32GXR2WF6S777|assets/index'
+```
+
+Expected page title: `GrandaFamilio — родословная`.
+
+### Do / Don't
+
+- **Do** change code in `master` (or merge from
+  `feat/hosted-relative-media-paths`) and let the workflow deploy.
+- **Don't** edit `gh-pages` for code changes: the next deploy overwrites it.
+  Only data (`my.ged`, `pics/`) is intended to be edited there.
+- **Don't** use `npm run deploy` (`gh-pages -d dist` directly): the package
+  script targets `origin` (PeWu's repo) and it would wipe the site data if used
+  against the fork.
+- **Don't** remove the GA/`gtag` snippet from the template
+  (`window.gtag is not a function` breaks loading).
+- **Don't** commit `my.ged`/`pics/` to `master` (repo bloat); they belong to
+  `gh-pages`.
+
+## Upstream PR #371 — relative media paths
+
+- Branch: `feat/hosted-relative-media-paths`
+- PR: <https://github.com/PeWu/topola-viewer/pull/371>
+- Base: `PeWu/topola-viewer:master`
+- Files: `src/datasource/load_data.ts`, `src/util/gedcom_util.ts`,
+  `src/sidepanel/details/details.tsx`, `src/sidepanel/details/events.tsx`,
+  `src/sidepanel/side-panel.tsx`, tests, `README.md`,
+  `docs/RELATIVE_IMAGE_PATHS_DESIGN.md`, `docs/README.md`.
+
+Behaviour when a GEDCOM is loaded from a URL (or `VITE_STATIC_URL`):
+
+| `FILE` value                                     | Resolved to                                    |
+| ------------------------------------------------ | ---------------------------------------------- |
+| `pics/photo.jpg`                                 | `<directory of the GEDCOM URL>/pics/photo.jpg` |
+| `/pics/photo.jpg`                                | `<site origin>/pics/photo.jpg`                 |
+| `https://cdn.example.com/photo.jpg`              | unchanged                                      |
+| path present in the uploaded GEDZIP `images` map | mapped `blob:` URL (unchanged)                 |
+
+`TopolaData` gains optional `imageBaseUrl` (set by `loadFromUrl` via
+`new URL('.', new URL(url, window.location.href)).href`).
+`resolveFileUrl(url, images, imageBaseUrl)` order: browser-loadable URL →
+`images` map → `new URL(path, imageBaseUrl)`. Raw GEDCOM entries stay unchanged.
+
+## Upstream features
 
 - Hourglass chart
 - All relatives chart
@@ -37,21 +425,6 @@ If you find this project useful, consider buying me a coffee.
 - Cool transition animations
 
 [Changelog](CHANGELOG.md)
-
-## Examples
-
-Here is an example from the Web:
-
-- [J. F. Kennedy](https://pewu.github.io/topola-viewer/#/view?url=https%3A%2F%2Fchronoplexsoftware.com%2Fmyfamilytree%2Fsamples%2FThe%2520Kennedy%2520Family.gdz)
-  (from
-  [chronoplexsoftware.com](https://chronoplexsoftware.com/myfamilytree/samples/))
-- [Shakespeare](https://pewu.github.io/topola-viewer/#/view?url=https%3A%2F%2Fwebtreeprint.com%2Ftp_downloader.php%3Fpath%3Dfamous_gedcoms%2Fshakespeare.ged%26file%3Dshakespeare.ged)
-  (from [webtreeprint.com](https://webtreeprint.com/tp_famous_gedcoms.php))
-- [Maria Skłodowska-Curie](https://apps.wikitree.com/apps/wiech13/topola-viewer/#/view?indi=Sk%C5%82odowska-2&source=wikitree)
-  (from [WikiTree](https://www.wikitree.com/wiki/Sk%C5%82odowska-2))
-
-If you have data in a genealogy database, you can export your data in GEDCOM
-format and load it using the "Load from file" menu.
 
 ## Supported file formats
 
@@ -79,9 +452,8 @@ To create a `.gdz` archive, place your `.ged` file and image files (e.g. in a
 zip -r family.gdz family.ged photos/
 ```
 
-The resulting `family.gdz` file can be loaded via "Load from file", loaded from
-a URL, or mounted into a Docker container (see
-[Docker Container Deployment](#docker-container-deployment)).
+The resulting `family.gdz` file can be loaded via "Load from file" or from a
+URL.
 
 ### Images for trees loaded from a URL
 
@@ -137,194 +509,26 @@ Topola Genealogy Viewer is hosted on
 [apps.wikitree.com](https://apps.wikitree.com/apps/wiech13/topola-viewer) to
 benefit from the ability of being logged in to the WikiTree API.
 
-## Running locally
+## Self-hosting (static)
 
-```
-npm install
-npm start
-```
+Topola Viewer has no server-side code: the `dist/` folder can be hosted on any
+static web server. A typical build:
 
-## Self-hosting
-
-You can host Topola Genealogy Viewer on your own server. There are no specific
-requirements for the hosting server. There is no code that is executed on the
-server side. The server only hosts the application files and whole application
-runs in the browser.
-
-You can build Topola Genealogy Viewer from source code or take a ready-to-deploy
-package.
-
-### Bulid your own
-
-Here are the commands to build the application:
-
-```
-git clone https://github.com/PeWu/topola-viewer.git
-cd topola-viewer
-npm install
+```bash
+git clone https://github.com/assanj/topola-viewer_assanj.git
+cd topola-viewer_assanj
+npm ci
 npm run build
+# serve contents of dist/
 ```
 
-Now, take the contents of the `dist/` folder and host it on your own server.
-
-### Use an existing package
-
-Download the following file, unpack it and upload the contents to your server:
-https://github.com/PeWu/topola-viewer/archive/refs/heads/gh-pages.zip
-
-These are the exact files that are hosted on GitHub pages.
-
-### Build for your own data only
-
-You can run Topola Viewer in a "single tree mode" that displays only the GEDCOM
-you specify. Specify the URL to a GEDCOM file in the `VITE_STATIC_URL`
-environment variable when building and running the application.
-
-Run locally with the specified data URL:
-
-```shell
-VITE_STATIC_URL=https://example.org/sample.ged npm start
-```
-
-<details>
-<summary>For Windows CMD:</summary>
-
-```cmd
-set VITE_STATIC_URL=https://example.org/sample.ged && npm run build
-```
-
-</details>
-
-Build with the specified data URL:
-
-```shell
-VITE_STATIC_URL=https://example.org/sample.ged npm run build
-```
-
-<details>
-<summary>For Windows CMD:</summary>
-
-```cmd
-set VITE_STATIC_URL=https://example.org/sample.ged && npm run build
-```
-
-</details>
-
-The `dist/` folder will contain files that can be hosted on a Web server.
-
-### Build without Google Analytics
-
-Set `VITE_GOOGLE_ANALYTICS=false` to exclude Google Analytics from the build
-output. This will remove the external JavaScript dependency.
-
-```shell
-VITE_GOOGLE_ANALYTICS=false npm run build
-```
-
-<details>
-<summary>For Windows CMD:</summary>
-
-```cmd
-set VITE_GOOGLE_ANALYTICS=false && npm run build
-```
-
-</details>
-
-This may be combined with the other build environment variables described above.
-
-### Alternative build
-
-The [topola-webpack](https://github.com/develancer/topola-webpack) tool can
-build a Topola Genealogy Viewer package bundled together with a GEDCOM file.
-
-## Docker Container Deployment
-
-Topola Viewer can be run locally or deployed to standard cloud environments
-using Docker and Docker Compose.
-
-### Running with Docker Compose
-
-To pull and run the official published image
-(`ghcr.io/pewu/topola-viewer:latest`) using Docker Compose:
-
-```bash
-docker compose up
-```
-
-To build from local source and start:
-
-```bash
-docker compose -f docker-compose.build.yml up
-```
-
-To force a rebuild from source and start:
-
-```bash
-docker compose -f docker-compose.build.yml up --build
-```
-
-#### Custom Port and Static URL
-
-You can customize the host port (`PORT`, default: `8080`) and pre-load a static
-tree URL (`STATIC_URL`) using environment variables or a `.env` file:
-
-```bash
-PORT=3000 STATIC_URL=https://example.org/sample.ged docker compose up
-```
-
-Or when building from source:
-
-```bash
-PORT=3000 STATIC_URL=https://example.org/sample.ged docker compose -f docker-compose.build.yml up
-```
-
-### Running Topola Viewer with Docker
-
-To pull and run Topola Viewer:
-
-```bash
-docker run -d -p 8080:8080 ghcr.io/pewu/topola-viewer:latest
-```
-
-Open your web browser and go to `http://localhost:8080` to upload your family
-tree files locally.
-
-### Running with Your Own Data (Zero-Build Run)
-
-You can serve a standalone, pre-loaded family tree with zero compilation by
-mounting your family tree data (a `.ged` file or a zipped `.gdz` archive
-containing photos) directly into the running container:
-
-```bash
-docker run -d -p 8080:8080 \
-  -e STATIC_URL=my_family.gdz \
-  -v ./my_family.gdz:/app/public/my_family.gdz \
-  ghcr.io/pewu/topola-viewer:latest
-```
-
-### Building the Base Image Locally
-
-To build the base image from source:
-
-```bash
-docker build -t topola-viewer -f docker/Dockerfile .
-```
-
-### Ready-To-Use Standalone Templates
-
-For creating completely self-contained Docker images that bundle your genealogy
-data and serve it instantly, see these pre-configured examples:
-
-1. **[Simple Standalone Tree](docker/examples/simple/)**: Demonstrates how to
-   package and pre-load a `.ged` file directly inside a custom image.
-2. **[Standalone Tree with Photos](docker/examples/photos/)**: Packages your
-   family tree and a `photos/` folder into a valid `.gdz` archive on-the-fly.
+For the fork's GitHub Pages site the deployment is automated (see above).
 
 ## Additional options
 
 ### `handleCors`
 
-Add `&handleCors=false` to the URL to avoid using the CORS proxy
+Add `&handleCors=false` to the URL to avoid using the CORS proxy.
 
 ### `embedded`
 
@@ -343,3 +547,41 @@ Supported language codes: `bg`, `cs`, `de`, `en`, `es`, `fi`, `fr`, `hu`, `it`,
 or `nl_NL`) are also accepted and matched by their primary language subtag. When
 `lang` is omitted, the browser's language (`navigator.language`) is used;
 unsupported languages fall back to English (`en`).
+
+## Examples
+
+- [J. F. Kennedy](https://pewu.github.io/topola-viewer/#/view?url=https%3A%2F%2Fchronoplexsoftware.com%2Fmyfamilytree%2Fsamples%2FThe%2520Kennedy%2520Family.gdz)
+  (from
+  [chronoplexsoftware.com](https://chronoplexsoftware.com/myfamilytree/samples/))
+- [Shakespeare](https://pewu.github.io/topola-viewer/#/view?url=https%3A%2F%2Fwebtreeprint.com%2Ftp_downloader.php%3Fpath%3Dfamous_gedcoms%2Fshakespeare.ged%26file%3Dshakespeare.ged)
+  (from [webtreeprint.com](https://webtreeprint.com/tp_famous_gedcoms.php))
+- [Maria Skłodowska-Curie](https://apps.wikitree.com/apps/wiech13/topola-viewer/#/view?indi=Sk%C5%82odowska-2&source=wikitree)
+  (from [WikiTree](https://www.wikitree.com/wiki/Sk%C5%82odowska-2))
+
+If you have data in a genealogy database, you can export your data in GEDCOM
+format and load it using the "Load from file" menu.
+
+## Author's local machine (agent hand-off notes)
+
+This section describes the working copy used to prepare this fork (useful for an
+AI agent resuming work on that machine):
+
+- Repository:
+  `/home/user/Documents/projects/gedcoms/topola-viewer/4/topola-viewer-assanj`
+  (branch `master`; PR work happens on `feat/hosted-relative-media-paths`).
+- Staged static site:
+  `/home/user/Documents/projects/gedcoms/topola-viewer/4/topola-viewer-assanj-pages`
+  (rebuilt by `deploy-pages.sh`).
+- Local helper script (manual fallback, not part of the repo):
+  `/home/user/Documents/projects/gedcoms/topola-viewer/4/deploy-pages.sh`.
+- GED sources: `/home/user/Documents/projects/gedcoms/geds/` (`my.ged` is the
+  one used for the site; it currently contains absolute
+  `https://grandafamilio.ru/pics/...` URLs).
+- Media: `/home/user/Documents/projects/gedcoms/media/pics/` (617 files).
+- Local structure notes (Russian): `.../4/README.md`.
+- Local copy of the Pages index shell: `.../4/pages-index/` (same files as the
+  repo's `pages/`).
+- The original old grandafamilio.ru site copy (for reference: GA id
+  `G-32GXR2WF6S777`, Yandex.Metrika `95582540`, favicons):
+  `/home/user/Documents/projects/gedcoms/topola-viewer/3/grandafamilio.ru/`.
+- Node 24 is at `~/.nvm/versions/node/v24.15.0/bin`; system node is v18.
