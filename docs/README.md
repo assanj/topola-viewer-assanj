@@ -33,3 +33,6 @@ validation and context safety before writing code, doing so is optional.
 - **[RELATIVE_IMAGE_PATHS_DESIGN.md](RELATIVE_IMAGE_PATHS_DESIGN.md)**:
   Resolving relative `FILE` media paths for URL-loaded trees against the GEDCOM
   directory while keeping raw entries and GEDZIP image maps intact.
+- **[PAGES_DEPLOY.md](PAGES_DEPLOY.md)**: GrandaFamilio fork deployment to
+  GitHub Pages: repository layout, custom index shell, local build and the
+  GitHub Actions publish workflow.

@@ -6,6 +6,11 @@ View your genealogy data using an interactive chart.
 
 Website: https://pewu.github.io/topola-viewer
 
+> **GrandaFamilio fork:** this fork publishes its own build at
+> https://assanj.github.io/topola-viewer_assanj/. See
+> [docs/PAGES_DEPLOY.md](docs/PAGES_DEPLOY.md) for the repository layout, local
+> build and GitHub Actions deployment.
+
 <p align="center">
   <a href="https://pewu.github.io/topola-viewer/#/view?url=http%3A%2F%2Fgenpol.com%2Fmodule-Downloads-prep_hand_out-lid-32.html">
     <img src="screenshot.png" width="320" alt="screenshot">

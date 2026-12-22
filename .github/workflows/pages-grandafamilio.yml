@@ -1,0 +1,58 @@
+name: Deploy GrandaFamilio site
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: grandafamilio-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout viewer source
+        uses: actions/checkout@v7
+
+      - name: Checkout current site (gh-pages)
+        uses: actions/checkout@v7
+        with:
+          ref: gh-pages
+          path: _site_data
+
+      - name: Use Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24.x
+          cache: 'npm'
+
+      - run: npm ci
+
+      - name: Build viewer
+        run: npm run build
+        env:
+          VITE_STATIC_URL: my.ged
+
+      - name: Apply GrandaFamilio index
+        run: node pages/patch-index.mjs dist/index.html pages/index.template.html
+
+      - name: Add favicons and site data
+        run: |
+          cp -f pages/favicon.png dist/favicon.png
+          cp -f pages/favicon.svg dist/favicon.svg
+          cp -f _site_data/my.ged dist/my.ged
+          cp -a _site_data/pics dist/pics
+          touch dist/.nojekyll
+
+      - name: Deploy to gh-pages
+        run: |
+          git remote set-url origin https://git:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git
+          npx gh-pages -d dist -m "Deploy GrandaFamilio site (${GITHUB_SHA::7})" -u "github-actions-bot <support+actions@github.com>"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
