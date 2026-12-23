@@ -91,28 +91,34 @@ If you find the upstream project useful, consider buying the author a coffee.
    (<https://grandafamilio.ru/doku/>); the GitHub link points to this fork
    (`https://github.com/assanj/topola-viewer-assanj`). Regular standalone mode
    (local file/URL upload) keeps the upstream Print/Download controls.
+6. **MkDocs archive of the old DokuWiki (`/wiki/`).** The wiki content (persons,
+   memories, locations, documents, about) is converted to Markdown and built
+   with MkDocs Material from `mkdocs/`. It is published as part of the GitHub
+   Pages site at <https://assanj.github.io/topola-viewer-assanj/wiki/>.
 
 ## Repository map
 
-| Path / branch                               | What it is                                                                                                                              |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `master`                                    | Clean mirror of `PeWu/topola-viewer:master` (fast-forward syncs only; no fork commits).                                                 |
-| `grandafamilio`                             | Integration/deploy branch: `master` + PR #371 + fork UI/Pages tooling/docs. Default branch; this is what the deploy workflow builds.    |
-| `feat/hosted-relative-media-paths`          | Upstream feature branch for [PR #371](https://github.com/PeWu/topola-viewer/pull/371). Keep fork-only tooling out of it.                |
-| `gh-pages`                                  | Published site: `index.html`, `assets/`, `favicon.*`, `my.ged`, `pics/`, `.nojekyll`. Also the source of site data for the next deploy. |
-| `src/`                                      | Topola Viewer source code.                                                                                                              |
-| `src/util/gedcom_util.ts`                   | `TopolaData`, `resolveFileUrl()`, `convertGedcom()`, image filtering (contains the PR #371 logic).                                      |
-| `src/datasource/load_data.ts`               | `loadFromUrl()`, `prepareData()`, `loadAndPrepareFile()`; derives `imageBaseUrl` from the GEDCOM URL.                                   |
-| `tests/`                                    | Playwright E2E/visual tests (`tests/details_visual.spec.ts` etc.). Unit tests live next to sources (`*.spec.ts`).                       |
-| `pages/index.template.html`                 | GrandaFamilio HTML shell (title, meta, GA `G-32GXR2WF6S777`, Yandex.Metrika `95582540`, loading splash).                                |
-| `pages/patch-index.mjs`                     | Post-build script: injects hashed `./assets/...` tags into the template and writes `dist/index.html`.                                   |
-| `pages/favicon.png`, `pages/favicon.svg`    | GrandaFamilio favicons copied into `dist/`.                                                                                             |
-| `.github/workflows/pages-grandafamilio.yml` | Fork deploy workflow (push to `grandafamilio` or `workflow_dispatch`).                                                                  |
-| `.github/workflows/node.js.yml`             | Upstream CI (prettier, lint, build, unit tests, Playwright E2E/visual).                                                                 |
-| `docs/PAGES_DEPLOY.md`                      | Deployment documentation (layout, build, data, verification).                                                                           |
-| `docs/RELATIVE_IMAGE_PATHS_DESIGN.md`       | Design note for the relative media paths feature.                                                                                       |
-| `public/`                                   | Static files copied by Vite (`favicon.png` is overridden by `pages/favicon.*` during the fork build).                                   |
-| `dist/`                                     | Build output, git-ignored. Created by `npm run build`.                                                                                  |
+| Path / branch                               | What it is                                                                                                                                            |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `master`                                    | Clean mirror of `PeWu/topola-viewer:master` (fast-forward syncs only; no fork commits).                                                               |
+| `grandafamilio`                             | Integration/deploy branch: `master` + PR #371 + fork UI/Pages tooling/docs. Default branch; this is what the deploy workflow builds.                  |
+| `feat/hosted-relative-media-paths`          | Upstream feature branch for [PR #371](https://github.com/PeWu/topola-viewer/pull/371). Keep fork-only tooling out of it.                              |
+| `gh-pages`                                  | Published site: `index.html`, `assets/`, `favicon.*`, `my.ged`, `pics/`, `.nojekyll`. Also the source of site data for the next deploy.               |
+| `src/`                                      | Topola Viewer source code.                                                                                                                            |
+| `src/util/gedcom_util.ts`                   | `TopolaData`, `resolveFileUrl()`, `convertGedcom()`, image filtering (contains the PR #371 logic).                                                    |
+| `src/datasource/load_data.ts`               | `loadFromUrl()`, `prepareData()`, `loadAndPrepareFile()`; derives `imageBaseUrl` from the GEDCOM URL.                                                 |
+| `tests/`                                    | Playwright E2E/visual tests (`tests/details_visual.spec.ts` etc.). Unit tests live next to sources (`*.spec.ts`).                                     |
+| `pages/index.template.html`                 | GrandaFamilio HTML shell (title, meta, GA `G-32GXR2WF6S777`, Yandex.Metrika `95582540`, loading splash).                                              |
+| `pages/patch-index.mjs`                     | Post-build script: injects hashed `./assets/...` tags into the template and writes `dist/index.html`.                                                 |
+| `pages/favicon.png`, `pages/favicon.svg`    | GrandaFamilio favicons copied into `dist/`.                                                                                                           |
+| `mkdocs/`                                   | MkDocs Material project for the DokuWiki archive: `mkdocs.yml`, `requirements.txt`, `README.md`, `docs/*.md`, `docs/assets/` (photos, CSS, favicons). |
+| `scripts/sync-upstream.sh`                  | Helper: fast-forward `master` from upstream, merge into `grandafamilio`, push (triggers deploy).                                                      |
+| `.github/workflows/pages-grandafamilio.yml` | Fork deploy workflow (push to `grandafamilio` or `workflow_dispatch`).                                                                                |
+| `.github/workflows/node.js.yml`             | Upstream CI (prettier, lint, build, unit tests, Playwright E2E/visual).                                                                               |
+| `docs/PAGES_DEPLOY.md`                      | Deployment documentation (layout, build, data, verification).                                                                                         |
+| `docs/RELATIVE_IMAGE_PATHS_DESIGN.md`       | Design note for the relative media paths feature.                                                                                                     |
+| `public/`                                   | Static files copied by Vite (`favicon.png` is overridden by `pages/favicon.*` during the fork build).                                                 |
+| `dist/`                                     | Build output, git-ignored. Created by `npm run build`.                                                                                                |
 
 ## Requirements
 
@@ -306,8 +312,12 @@ Steps:
 4. `npm ci`.
 5. `npm run build` with `VITE_STATIC_URL=my.ged`.
 6. `node pages/patch-index.mjs dist/index.html pages/index.template.html`.
-7. Copies favicons, `my.ged`, `pics/`, adds `.nojekyll`.
-8. Sets the remote URL with `GITHUB_TOKEN` and runs
+7. `actions/setup-python@v6` (Python 3.12),
+   `pip install -r mkdocs/requirements.txt`,
+   `mkdocs build --config-file mkdocs/mkdocs.yml --site-dir "$PWD/dist/wiki"` —
+   builds the wiki into `dist/wiki/`.
+8. Copies favicons, `my.ged`, `pics/`, adds `.nojekyll`.
+9. Sets the remote URL with `GITHUB_TOKEN` and runs
    `npx gh-pages -d dist -m "Deploy GrandaFamilio site (<sha>)" -u ...` — pushes
    the new `gh-pages` commit.
 
@@ -355,6 +365,30 @@ The viewer expects:
 If you rename `pics` in the GEDCOM, rename the folder in `gh-pages` the same
 way; paths are case-sensitive on Pages/Linux.
 
+### MkDocs wiki archive (`/wiki/`)
+
+The content of the old DokuWiki is mirrored in `mkdocs/` and built to
+`dist/wiki/` during deploy. The site is available at
+<https://assanj.github.io/topola-viewer-assanj/wiki/>.
+
+- Text: Markdown files in `mkdocs/docs/` (`persons/`, `memories/`, `locations/`,
+  `documents.md`, `about.md`, `index.md`).
+- Navigation: `nav:` in `mkdocs/mkdocs.yml`.
+- Images: `mkdocs/docs/assets/{persons,documents,locations}/`; link them
+  relatively, e.g. `![alt](../assets/persons/photo.jpg){ width="300" }`.
+- Edit on GitHub: the site's “Edit this page” link points to
+  `edit/grandafamilio/mkdocs/docs/<file>` (configured via `edit_uri`).
+- Local preview:
+
+  ```bash
+  cd mkdocs
+  python3 -m venv .venv && source .venv/bin/activate
+  pip install -r requirements.txt
+  mkdocs serve            # http://localhost:8000/
+  ```
+
+See [`mkdocs/README.md`](mkdocs/README.md) for details.
+
 ### Customising the index
 
 Edit `pages/index.template.html` and commit to `grandafamilio`. Keep the
@@ -378,6 +412,7 @@ gh api repos/assanj/topola-viewer-assanj/pages/builds/latest --jq .status
 
 curl -s https://assanj.github.io/topola-viewer-assanj/ | grep -E \
   '<title>|G-32GXR2WF6S777|assets/index'
+curl -sI https://assanj.github.io/topola-viewer-assanj/wiki/ | head -3
 ```
 
 Expected page title: `GrandaFamilio — родословная`.

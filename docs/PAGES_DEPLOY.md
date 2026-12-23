@@ -19,6 +19,7 @@ resolving relative media paths is submitted upstream as
 | `pages/index.template.html`                 | Custom GrandaFamilio HTML shell: title, meta tags, Google Analytics (`G-32GXR2WF6S777`), Yandex.Metrika (`95582540`), loading screen.                               |
 | `pages/patch-index.mjs`                     | Replaces the stock Topola `index.html` with the template and injects the hashed Vite asset tags (`./assets/...`).                                                   |
 | `pages/favicon.png`, `pages/favicon.svg`    | GrandaFamilio favicons.                                                                                                                                             |
+| `mkdocs/`                                   | MkDocs Material project for the DokuWiki archive (`mkdocs.yml`, `docs/*.md`, `docs/assets/`, `requirements.txt`). Built to `/wiki/`.                                |
 | `.github/workflows/pages-grandafamilio.yml` | GitHub Actions workflow that builds and publishes the site.                                                                                                         |
 | `scripts/sync-upstream.sh`                  | Helper: fast-forward `master` from upstream, merge it into `grandafamilio`, push (triggers deploy).                                                                 |
 | `src/`                                      | Topola Viewer source code.                                                                                                                                          |
@@ -86,11 +87,23 @@ The workflow:
 3. Runs `npm ci` and `npm run build` with `VITE_STATIC_URL=my.ged`.
 4. Applies `pages/index.template.html` via `pages/patch-index.mjs` and copies
    the favicons.
-5. Copies `my.ged` and `pics/` from `_site_data/`, adds `.nojekyll`.
-6. Pushes the resulting `dist/` to the `gh-pages` branch using `gh-pages`.
+5. Sets up Python 3.12, installs `mkdocs/requirements.txt` and runs
+   `mkdocs build --config-file mkdocs/mkdocs.yml --site-dir "$PWD/dist/wiki"`.
+6. Copies `my.ged` and `pics/` from `_site_data/`, adds `.nojekyll`.
+7. Pushes the resulting `dist/` to the `gh-pages` branch using `gh-pages`.
 
 GitHub Pages is configured in _Settings → Pages_ with source _Deploy from a
 branch → `gh-pages` / (root)_.
+
+## MkDocs Wiki Archive
+
+The old DokuWiki content is mirrored as Markdown in `mkdocs/docs/` and built by
+MkDocs Material during deploy into `dist/wiki/` (served at `/wiki/`).
+
+- Edit pages in `mkdocs/docs/*.md`; navigation is `nav:` in `mkdocs/mkdocs.yml`.
+- Images live in `mkdocs/docs/assets/`.
+- Local preview: `cd mkdocs && pip install -r requirements.txt && mkdocs serve`.
+- See `mkdocs/README.md` for the full guide.
 
 ## Syncing with Upstream
 
@@ -137,3 +150,5 @@ next to it (or use absolute URLs in the GEDCOM).
 
 - Open https://assanj.github.io/topola-viewer-assanj/ — the page title should be
   “GrandaFamilio — родословная”.
+- The MkDocs wiki should be available at
+  https://assanj.github.io/topola-viewer-assanj/wiki/ (built from `mkdocs/`).

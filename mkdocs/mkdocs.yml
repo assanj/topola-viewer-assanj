@@ -1,0 +1,74 @@
+site_name: GrandaFamilio — архив
+site_description: Семейный архив GrandaFamilio — персоны, воспоминания, локации, документы
+site_url: https://assanj.github.io/topola-viewer-assanj/wiki/
+repo_url: https://github.com/assanj/topola-viewer-assanj
+edit_uri: edit/grandafamilio/mkdocs/docs/
+
+theme:
+  name: material
+  language: ru
+  logo: assets/favicon.svg
+  favicon: assets/favicon.svg
+  palette:
+    - media: '(prefers-color-scheme: light)'
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-7
+        name: Тёмная тема
+    - media: '(prefers-color-scheme: dark)'
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-4
+        name: Светлая тема
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.indexes
+    - content.action.edit
+    - search.highlight
+    - search.suggest
+
+nav:
+  - Главная: index.md
+  - Персоны:
+      - Все персоны: persons/index.md
+      - Казаков Стефан (Степан) Сергеевич: persons/kazakov-stefan-sergeevich.md
+      - Волкова Акулина Герасимовна: persons/volkova-akulina-gerasimovna.md
+      - Казаков Василий Степанович: persons/kazakov-vasiliy-stepanovich.md
+      - Казаков Сергей Васильевич: persons/kazakov-sergey-vasilievich.md
+      - Пересыпкин Гавриил Ефимович: persons/peresypkin-gavriil-efimovich.md
+      - Просвирина Екатерина Ивановна: persons/prosvirina-ekaterina-ivanovna.md
+      - Пересыпкина Клавдия Гавриловна: persons/peresypkina-klavdiya-gavrilovna.md
+      - Моргунов Александр Антонович: persons/morgunov-aleksandr-antonovich.md
+      - Маркова Александра Ипполитовна: persons/markova-aleksandra-ippolitovna.md
+      - Моргунов Петр Александрович: persons/morgunov-petr-aleksandrovich.md
+      - Кузьменко Дарья Платоновна: persons/kuzmenko-darya-platonovna.md
+      - Моргунов Юрий Петрович: persons/morgunov-yuriy-petrovich.md
+      - Носов Степан Сидорович: persons/nosov-stepan-sidorovich.md
+      - Теличко Елена Ивановна: persons/telichko-elena-ivanovna.md
+      - Носова Светлана Степановна: persons/nosova-svetlana-stepanovna.md
+      - Моргунова Ирина Юрьевна: persons/morgunova-irina-yurievna.md
+  - Воспоминания:
+      - Все воспоминания: memories/index.md
+      - О Казаковых: memories/kazakov-sergey-vasilievich-o-kazakovykh.md
+  - Локации:
+      - Все локации: locations/index.md
+      - Злыднев: locations/zlydnev.md
+  - Документы: documents.md
+  - О нас: about.md
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+      toc_depth: 3
+
+extra_css:
+  - assets/extra.css
