@@ -118,7 +118,7 @@ function Contents() {
         <FormattedMessage id="intro.whats_new" defaultMessage="What's new" />
       </h3>
       <span dangerouslySetInnerHTML={{__html: changelog}} />
-      <a href="https://github.com/PeWu/topola-viewer/blob/master/CHANGELOG.md">
+      <a href="https://github.com/assanj/topola-viewer-assanj/blob/master/CHANGELOG.md">
         <FormattedMessage
           id="intro.full_changelog"
           defaultMessage="See full changelog"
@@ -149,7 +149,7 @@ function Contents() {
       <p className="version" style={{textAlign: 'right'}}>
         version: {formatBuildDate(import.meta.env.VITE_GIT_TIME)} (
         <a
-          href={`https://github.com/PeWu/topola-viewer/commit/${import.meta.env.VITE_GIT_SHA}`}
+          href={`https://github.com/assanj/topola-viewer-assanj/commit/${import.meta.env.VITE_GIT_SHA}`}
         >
           {import.meta.env.VITE_GIT_SHA}
         </a>

@@ -22,6 +22,7 @@
   "menu.wikitree_popup_username": "Sesión iniciada en WikiTree como {username}",
   "menu.wikitree_popup": "Sesión iniciada en WikiTree",
   "menu.github": "Proyecto en GitHub",
+  "menu.archive": "Архив..",
   "menu.search.placeholder": "Buscar personas",
   "menu.search.placeholder_with_shortcut": "Buscar personas (pulsa '/')",
   "menu.search.no_results": "No se encontraron resultados",

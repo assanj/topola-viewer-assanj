@@ -91,7 +91,7 @@ export function Changelog() {
         >
           <span dangerouslySetInnerHTML={{__html: changelog}} />
           <a
-            href="https://github.com/PeWu/topola-viewer/blob/master/CHANGELOG.md"
+            href="https://github.com/assanj/topola-viewer-assanj/blob/master/CHANGELOG.md"
             target="_blank"
             rel="noopener noreferrer"
           >

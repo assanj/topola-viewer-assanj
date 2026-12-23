@@ -21,6 +21,7 @@
   "menu.wikitree_popup_username": "Вы вошли в WikiTree как {username}",
   "menu.wikitree_popup": "Вы вошли в WikiTree",
   "menu.github": "Проект на сайте GitHub",
+  "menu.archive": "Архив..",
   "menu.search.placeholder": "Искать человека",
   "menu.search.placeholder_with_shortcut": "Искать человека (нажмите '/')",
   "menu.search.no_results": "Нет результатов",

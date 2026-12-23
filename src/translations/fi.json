@@ -22,6 +22,7 @@
   "menu.wikitree_popup_username": "Kirjautunut WikiTreehin nimellä {username}",
   "menu.wikitree_popup": "Kirjautunut WikiTreehin",
   "menu.github": "GitHub-projekti",
+  "menu.archive": "Архив..",
   "menu.search.placeholder": "Etsi henkilöitä",
   "menu.search.placeholder_with_shortcut": "Etsi henkilöitä (paina '/')",
   "menu.search.no_results": "Ei hakutuloksia",

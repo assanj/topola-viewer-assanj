@@ -5,7 +5,7 @@
 View your genealogy data using an interactive chart.
 
 - Upstream project: <https://github.com/PeWu/topola-viewer>
-- **Fork site (GitHub Pages):** <https://assanj.github.io/topola-viewer_assanj/>
+- **Fork site (GitHub Pages):** <https://assanj.github.io/topola-viewer-assanj/>
 - **Upstream pull request (relative media paths):**
   <https://github.com/PeWu/topola-viewer/pull/371>
 
@@ -40,7 +40,7 @@ View your genealogy data using an interactive chart.
 > npm run build                   # production build -> dist/
 > npm test                        # unit tests (vitest)
 > gh workflow run pages-grandafamilio.yml \
->   --repo assanj/topola-viewer_assanj --ref master   # deploy
+>   --repo assanj/topola-viewer-assanj --ref master   # deploy
 > ```
 >
 > On the author's machine the system `node` is v18 and does not work for this
@@ -82,6 +82,12 @@ If you find the upstream project useful, consider buying the author a coffee.
    ~230 MB) are stored only in `gh-pages`, not in `master`. The workflow checks
    out `gh-pages` into `_site_data/` before publishing and copies them into the
    new site, so the data survives every deploy.
+5. **Fork UI tweaks.** In hosted/single-tree mode (`standalone === false`, which
+   includes `VITE_STATIC_URL`) the top menu hides **Print** and **Download** and
+   shows an **«Архив..»** link to the old DokuWiki
+   (<https://grandafamilio.ru/doku/>); the GitHub link points to this fork
+   (`https://github.com/assanj/topola-viewer-assanj`). Regular standalone mode
+   (local file/URL upload) keeps the upstream Print/Download controls.
 
 ## Repository map
 
@@ -123,8 +129,8 @@ If you find the upstream project useful, consider buying the author a coffee.
 ## Local development
 
 ```bash
-git clone https://github.com/assanj/topola-viewer_assanj.git
-cd topola-viewer_assanj
+git clone https://github.com/assanj/topola-viewer-assanj.git
+cd topola-viewer-assanj
 git checkout master
 npm ci
 npm start
@@ -151,7 +157,7 @@ Notes:
 
 - `VITE_STATIC_URL=my.ged` is a **relative URL**: the browser resolves it
   against the page (`http://localhost:3000/my.ged`). In production it resolves
-  to `https://assanj.github.io/topola-viewer_assanj/my.ged`.
+  to `https://assanj.github.io/topola-viewer-assanj/my.ged`.
 - `VITE_STATIC_URL` puts the viewer into single-tree mode (no intro page).
 
 ## Build
@@ -273,7 +279,7 @@ For the fork's Pages changes, relevant tests are in
 
 ### How Pages is configured
 
-- GitHub Pages URL: **<https://assanj.github.io/topola-viewer_assanj/>**
+- GitHub Pages URL: **<https://assanj.github.io/topola-viewer-assanj/>**
 - Repository settings → Pages: **Deploy from a branch**, branch **`gh-pages`**,
   folder **`/`** (legacy branch deployment, no `actions/deploy-pages`).
 - `.nojekyll` is present in the branch so GitHub serves files as-is.
@@ -311,8 +317,8 @@ only the fork.
 
   ```bash
   gh workflow run pages-grandafamilio.yml \
-    --repo assanj/topola-viewer_assanj --ref master
-  gh run list --repo assanj/topola-viewer_assanj --workflow pages-grandafamilio.yml
+    --repo assanj/topola-viewer-assanj --ref master
+  gh run list --repo assanj/topola-viewer-assanj --workflow pages-grandafamilio.yml
   ```
 
 After the workflow succeeds, GitHub Pages rebuilds from the updated `gh-pages`
@@ -362,10 +368,10 @@ To change the GA counter for the site, change both `gtag/js?id=...` and
 ### Verifying a deployment
 
 ```bash
-gh api repos/assanj/topola-viewer_assanj/pages/builds/latest --jq .status
+gh api repos/assanj/topola-viewer-assanj/pages/builds/latest --jq .status
 # -> built
 
-curl -s https://assanj.github.io/topola-viewer_assanj/ | grep -E \
+curl -s https://assanj.github.io/topola-viewer-assanj/ | grep -E \
   '<title>|G-32GXR2WF6S777|assets/index'
 ```
 
@@ -515,8 +521,8 @@ Topola Viewer has no server-side code: the `dist/` folder can be hosted on any
 static web server. A typical build:
 
 ```bash
-git clone https://github.com/assanj/topola-viewer_assanj.git
-cd topola-viewer_assanj
+git clone https://github.com/assanj/topola-viewer-assanj.git
+cd topola-viewer-assanj
 npm ci
 npm run build
 # serve contents of dist/

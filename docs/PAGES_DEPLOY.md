@@ -1,7 +1,7 @@
 # GrandaFamilio GitHub Pages Deployment
 
 This fork publishes a custom GrandaFamilio build of Topola Viewer to GitHub
-Pages: **https://assanj.github.io/topola-viewer_assanj/**.
+Pages: **https://assanj.github.io/topola-viewer-assanj/**.
 
 The upstream project (`PeWu/topola-viewer`) is not affected. The feature for
 resolving relative media paths is submitted upstream as
@@ -73,7 +73,7 @@ Deployment is done by GitHub Actions:
 
 ```bash
 gh workflow run pages-grandafamilio.yml \
-  --repo assanj/topola-viewer_assanj --ref master
+  --repo assanj/topola-viewer-assanj --ref master
 ```
 
 The workflow:
@@ -110,8 +110,8 @@ next to it (or use absolute URLs in the GEDCOM).
 - Pages build status:
 
   ```bash
-  gh api repos/assanj/topola-viewer_assanj/pages/builds/latest --jq .status
+  gh api repos/assanj/topola-viewer-assanj/pages/builds/latest --jq .status
   ```
 
-- Open https://assanj.github.io/topola-viewer_assanj/ — the page title should be
+- Open https://assanj.github.io/topola-viewer-assanj/ — the page title should be
   “GrandaFamilio — родословная”.

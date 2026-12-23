@@ -22,6 +22,7 @@
   "menu.wikitree_popup_username": "Zalogowano do WikiTree jako {username}",
   "menu.wikitree_popup": "Zalogowano do WikiTree",
   "menu.github": "Projekt na stronie GitHub",
+  "menu.archive": "Архив..",
   "menu.search.placeholder": "Szukaj osoby",
   "menu.search.placeholder_with_shortcut": "Szukaj osoby (naciśnij '/')",
   "menu.search.no_results": "Brak wyników",

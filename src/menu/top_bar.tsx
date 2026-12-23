@@ -148,64 +148,67 @@ export function TopBar(props: Props) {
       case ScreenSize.LARGE:
         return (
           <>
-            <button
-              className="topbar-item"
-              onClick={props.eventHandlers?.onPrint}
-              disabled={!props.allowPrintAndDownload}
-            >
-              <IconPrinter
-                size={18}
-                style={{marginRight: 6, verticalAlign: 'middle'}}
-              />
-              <FormattedMessage id="menu.print" defaultMessage="Print" />
-            </button>
-
-            <Menu shadow="md" width={180} keepMounted>
-              <Menu.Target>
-                <div
-                  role="button"
-                  tabIndex={0}
+            {props.standalone ? (
+              <>
+                <button
                   className="topbar-item"
-                  style={{
-                    opacity: props.allowPrintAndDownload ? 1 : 0.45,
-                    pointerEvents: props.allowPrintAndDownload
-                      ? 'auto'
-                      : 'none',
-                  }}
+                  onClick={props.eventHandlers?.onPrint}
+                  disabled={!props.allowPrintAndDownload}
                 >
-                  <IconDownload
+                  <IconPrinter
                     size={18}
                     style={{marginRight: 6, verticalAlign: 'middle'}}
                   />
-                  <FormattedMessage
-                    id="menu.download"
-                    defaultMessage="Download"
-                  />
-                  <IconCaretDownFilled size={12} style={{marginLeft: 10}} />
-                </div>
-              </Menu.Target>
-              <Menu.Dropdown>
-                <Menu.Item onClick={props.eventHandlers?.onDownloadPdf}>
-                  <FormattedMessage
-                    id="menu.pdf_file"
-                    defaultMessage="PDF file"
-                  />
-                </Menu.Item>
-                <Menu.Item onClick={props.eventHandlers?.onDownloadPng}>
-                  <FormattedMessage
-                    id="menu.png_file"
-                    defaultMessage="PNG file"
-                  />
-                </Menu.Item>
-                <Menu.Item onClick={props.eventHandlers?.onDownloadSvg}>
-                  <FormattedMessage
-                    id="menu.svg_file"
-                    defaultMessage="SVG file"
-                  />
-                </Menu.Item>
-              </Menu.Dropdown>
-            </Menu>
+                  <FormattedMessage id="menu.print" defaultMessage="Print" />
+                </button>
 
+                <Menu shadow="md" width={180} keepMounted>
+                  <Menu.Target>
+                    <div
+                      role="button"
+                      tabIndex={0}
+                      className="topbar-item"
+                      style={{
+                        opacity: props.allowPrintAndDownload ? 1 : 0.45,
+                        pointerEvents: props.allowPrintAndDownload
+                          ? 'auto'
+                          : 'none',
+                      }}
+                    >
+                      <IconDownload
+                        size={18}
+                        style={{marginRight: 6, verticalAlign: 'middle'}}
+                      />
+                      <FormattedMessage
+                        id="menu.download"
+                        defaultMessage="Download"
+                      />
+                      <IconCaretDownFilled size={12} style={{marginLeft: 10}} />
+                    </div>
+                  </Menu.Target>
+                  <Menu.Dropdown>
+                    <Menu.Item onClick={props.eventHandlers?.onDownloadPdf}>
+                      <FormattedMessage
+                        id="menu.pdf_file"
+                        defaultMessage="PDF file"
+                      />
+                    </Menu.Item>
+                    <Menu.Item onClick={props.eventHandlers?.onDownloadPng}>
+                      <FormattedMessage
+                        id="menu.png_file"
+                        defaultMessage="PNG file"
+                      />
+                    </Menu.Item>
+                    <Menu.Item onClick={props.eventHandlers?.onDownloadSvg}>
+                      <FormattedMessage
+                        id="menu.svg_file"
+                        defaultMessage="SVG file"
+                      />
+                    </Menu.Item>
+                  </Menu.Dropdown>
+                </Menu>
+              </>
+            ) : null}
             <Menu shadow="md" width={220} keepMounted>
               <Menu.Target>
                 <div role="button" tabIndex={0} className="topbar-item">
@@ -231,44 +234,48 @@ export function TopBar(props: Props) {
       case ScreenSize.SMALL:
         return (
           <>
-            <Menu.Item
-              leftSection={<IconPrinter size={18} />}
-              onClick={props.eventHandlers?.onPrint}
-            >
-              <FormattedMessage id="menu.print" defaultMessage="Print" />
-            </Menu.Item>
+            {props.standalone ? (
+              <>
+                <Menu.Item
+                  leftSection={<IconPrinter size={18} />}
+                  onClick={props.eventHandlers?.onPrint}
+                >
+                  <FormattedMessage id="menu.print" defaultMessage="Print" />
+                </Menu.Item>
 
-            <Menu.Divider />
+                <Menu.Divider />
 
-            <Menu.Item
-              leftSection={<IconDownload size={18} />}
-              onClick={props.eventHandlers?.onDownloadPdf}
-            >
-              <FormattedMessage
-                id="menu.download_pdf"
-                defaultMessage="Download PDF"
-              />
-            </Menu.Item>
-            <Menu.Item
-              leftSection={<IconDownload size={18} />}
-              onClick={props.eventHandlers?.onDownloadPng}
-            >
-              <FormattedMessage
-                id="menu.download_png"
-                defaultMessage="Download PNG"
-              />
-            </Menu.Item>
-            <Menu.Item
-              leftSection={<IconDownload size={18} />}
-              onClick={props.eventHandlers?.onDownloadSvg}
-            >
-              <FormattedMessage
-                id="menu.download_svg"
-                defaultMessage="Download SVG"
-              />
-            </Menu.Item>
+                <Menu.Item
+                  leftSection={<IconDownload size={18} />}
+                  onClick={props.eventHandlers?.onDownloadPdf}
+                >
+                  <FormattedMessage
+                    id="menu.download_pdf"
+                    defaultMessage="Download PDF"
+                  />
+                </Menu.Item>
+                <Menu.Item
+                  leftSection={<IconDownload size={18} />}
+                  onClick={props.eventHandlers?.onDownloadPng}
+                >
+                  <FormattedMessage
+                    id="menu.download_png"
+                    defaultMessage="Download PNG"
+                  />
+                </Menu.Item>
+                <Menu.Item
+                  leftSection={<IconDownload size={18} />}
+                  onClick={props.eventHandlers?.onDownloadSvg}
+                >
+                  <FormattedMessage
+                    id="menu.download_svg"
+                    defaultMessage="Download SVG"
+                  />
+                </Menu.Item>
 
-            <Menu.Divider />
+                <Menu.Divider />
+              </>
+            ) : null}
             {chartTypeItems}
             <Menu.Divider />
           </>
@@ -409,9 +416,20 @@ export function TopBar(props: Props) {
             {googleDriveDisconnectMenu(ScreenSize.SMALL)}
             {wikiTreeLoginMenu(ScreenSize.SMALL)}
 
+            {!props.standalone ? (
+              <Menu.Item
+                component="a"
+                href="https://grandafamilio.ru/doku/"
+                target="_self"
+                rel="noopener noreferrer"
+              >
+                <FormattedMessage id="menu.archive" defaultMessage="Архив.." />
+              </Menu.Item>
+            ) : null}
+
             <Menu.Item
               component="a"
-              href="https://github.com/PeWu/topola-viewer"
+              href="https://github.com/assanj/topola-viewer-assanj"
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -453,9 +471,19 @@ export function TopBar(props: Props) {
         >
           {googleDriveDisconnectMenu(ScreenSize.LARGE)}
           {wikiTreeLoginMenu(ScreenSize.LARGE)}
+          {!props.standalone ? (
+            <a
+              className="topbar-item"
+              href="https://grandafamilio.ru/doku/"
+              target="_self"
+              rel="noopener noreferrer"
+            >
+              <FormattedMessage id="menu.archive" defaultMessage="Архив.." />
+            </a>
+          ) : null}
           <a
             className="topbar-item"
-            href="https://github.com/PeWu/topola-viewer"
+            href="https://github.com/assanj/topola-viewer-assanj"
             target="_blank"
             rel="noopener noreferrer"
           >
