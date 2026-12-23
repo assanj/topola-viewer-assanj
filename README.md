@@ -585,8 +585,6 @@ AI agent resuming work on that machine):
   `https://grandafamilio.ru/pics/...` URLs).
 - Media: `/home/user/Documents/projects/gedcoms/media/pics/` (617 files).
 - Local structure notes (Russian): `.../4/README.md`.
-- Local copy of the Pages index shell: `.../4/pages-index/` (same files as the
-  repo's `pages/`).
 - The original old grandafamilio.ru site copy (for reference: GA id
   `G-32GXR2WF6S777`, Yandex.Metrika `95582540`, favicons):
   `/home/user/Documents/projects/gedcoms/topola-viewer/3/grandafamilio.ru/`.
