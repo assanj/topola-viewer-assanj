@@ -14,10 +14,10 @@ View your genealogy data using an interactive chart.
 > - This fork publishes a custom **GrandaFamilio** build of Topola Viewer to
 >   GitHub Pages. The published site is the **`gh-pages`** branch: static build
 >   (`index.html`, `assets/`) + site data (`my.ged`, `pics/`) + `.nojekyll`.
-> - The source of truth for the site is **`master`**: viewer code + a custom
->   index shell in `pages/` + the GitHub Actions workflow
+> - The source of truth for the site is **`grandafamilio`**: viewer code + a
+>   custom index shell in `pages/` + the GitHub Actions workflow
 >   `.github/workflows/pages-grandafamilio.yml`.
-> - **Deploy** = push to `master` (or run the `Deploy GrandaFamilio site`
+> - **Deploy** = push to `grandafamilio` (or run the `Deploy GrandaFamilio site`
 >   workflow manually). The workflow builds `dist/`, applies
 >   `pages/index.template.html`, reuses `my.ged`/`pics/` from the current
 >   `gh-pages`, and publishes the result back to `gh-pages`.
@@ -27,7 +27,10 @@ View your genealogy data using an interactive chart.
 >   app calls `window.gtag()` and the GA snippet in `pages/index.template.html`
 >   (counter `G-32GXR2WF6S777`) provides it.
 > - The upstream-only feature lives on branch `feat/hosted-relative-media-paths`
->   (PR #371). Keep it separate from the fork's deployment tooling in `master`.
+>   (PR #371). Keep it separate from the fork's deployment tooling. **`master`
+>   is a clean mirror of `PeWu/topola-viewer:master`** — do not commit fork
+>   changes to it; sync it and merge it into `grandafamilio` (see
+>   [Syncing with upstream](#syncing-with-upstream)).
 > - More detail: [`docs/PAGES_DEPLOY.md`](docs/PAGES_DEPLOY.md) (deployment),
 >   [`docs/RELATIVE_IMAGE_PATHS_DESIGN.md`](docs/RELATIVE_IMAGE_PATHS_DESIGN.md)
 >   (relative media paths).
@@ -40,7 +43,7 @@ View your genealogy data using an interactive chart.
 > npm run build                   # production build -> dist/
 > npm test                        # unit tests (vitest)
 > gh workflow run pages-grandafamilio.yml \
->   --repo assanj/topola-viewer-assanj --ref master   # deploy
+>   --repo assanj/topola-viewer-assanj --ref grandafamilio   # deploy
 > ```
 >
 > On the author's machine the system `node` is v18 and does not work for this
@@ -76,12 +79,12 @@ If you find the upstream project useful, consider buying the author a coffee.
    Vite `<script>`/`<link>` asset tags from the freshly built `dist/index.html`.
 3. **GitHub Pages deployment via GitHub Actions.**
    [`.github/workflows/pages-grandafamilio.yml`](.github/workflows/pages-grandafamilio.yml)
-   builds `master`, applies the custom index, copies `my.ged`/`pics/` from the
-   current `gh-pages` branch and pushes the site back to `gh-pages`.
+   builds `grandafamilio`, applies the custom index, copies `my.ged`/`pics/`
+   from the current `gh-pages` branch and pushes the site back to `gh-pages`.
 4. **Site data in the `gh-pages` branch.** `my.ged` and `pics/` (617 photos,
-   ~230 MB) are stored only in `gh-pages`, not in `master`. The workflow checks
-   out `gh-pages` into `_site_data/` before publishing and copies them into the
-   new site, so the data survives every deploy.
+   ~230 MB) are stored only in `gh-pages`, not in the source branches. The
+   workflow checks out `gh-pages` into `_site_data/` before publishing and
+   copies them into the new site, so the data survives every deploy.
 5. **Fork UI tweaks.** In hosted/single-tree mode (`standalone === false`, which
    includes `VITE_STATIC_URL`) the top menu hides **Print** and **Download** and
    shows an **«Архив..»** link to the old DokuWiki
@@ -93,7 +96,8 @@ If you find the upstream project useful, consider buying the author a coffee.
 
 | Path / branch                               | What it is                                                                                                                              |
 | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `master`                                    | Buildable fork state: upstream code + PR #371 changes + GrandaFamilio deployment tooling. This is what the deploy workflow builds.      |
+| `master`                                    | Clean mirror of `PeWu/topola-viewer:master` (fast-forward syncs only; no fork commits).                                                 |
+| `grandafamilio`                             | Integration/deploy branch: `master` + PR #371 + fork UI/Pages tooling/docs. Default branch; this is what the deploy workflow builds.    |
 | `feat/hosted-relative-media-paths`          | Upstream feature branch for [PR #371](https://github.com/PeWu/topola-viewer/pull/371). Keep fork-only tooling out of it.                |
 | `gh-pages`                                  | Published site: `index.html`, `assets/`, `favicon.*`, `my.ged`, `pics/`, `.nojekyll`. Also the source of site data for the next deploy. |
 | `src/`                                      | Topola Viewer source code.                                                                                                              |
@@ -103,7 +107,7 @@ If you find the upstream project useful, consider buying the author a coffee.
 | `pages/index.template.html`                 | GrandaFamilio HTML shell (title, meta, GA `G-32GXR2WF6S777`, Yandex.Metrika `95582540`, loading splash).                                |
 | `pages/patch-index.mjs`                     | Post-build script: injects hashed `./assets/...` tags into the template and writes `dist/index.html`.                                   |
 | `pages/favicon.png`, `pages/favicon.svg`    | GrandaFamilio favicons copied into `dist/`.                                                                                             |
-| `.github/workflows/pages-grandafamilio.yml` | Fork deploy workflow (push to `master` or `workflow_dispatch`).                                                                         |
+| `.github/workflows/pages-grandafamilio.yml` | Fork deploy workflow (push to `grandafamilio` or `workflow_dispatch`).                                                                  |
 | `.github/workflows/node.js.yml`             | Upstream CI (prettier, lint, build, unit tests, Playwright E2E/visual).                                                                 |
 | `docs/PAGES_DEPLOY.md`                      | Deployment documentation (layout, build, data, verification).                                                                           |
 | `docs/RELATIVE_IMAGE_PATHS_DESIGN.md`       | Design note for the relative media paths feature.                                                                                       |
@@ -131,7 +135,7 @@ If you find the upstream project useful, consider buying the author a coffee.
 ```bash
 git clone https://github.com/assanj/topola-viewer-assanj.git
 cd topola-viewer-assanj
-git checkout master
+git checkout grandafamilio
 npm ci
 npm start
 ```
@@ -288,13 +292,14 @@ For the fork's Pages changes, relevant tests are in
 
 [`.github/workflows/pages-grandafamilio.yml`](.github/workflows/pages-grandafamilio.yml):
 
-- Triggers: `push` to `master`, and `workflow_dispatch` (manual run).
+- Triggers: `push` to `grandafamilio`, and `workflow_dispatch` (manual run).
 - Permissions: `contents: write` (needed to push `gh-pages`).
 - Concurrency group `grandafamilio-pages` (cancels in-progress duplicate runs).
 
 Steps:
 
-1. `actions/checkout@v7` — checkouts `master`.
+1. `actions/checkout@v7` — checkouts the branch the workflow runs on
+   (`grandafamilio`).
 2. `actions/checkout@v7` with `ref: gh-pages`, `path: _site_data` — gets the
    current site, in particular `_site_data/my.ged` and `_site_data/pics/`.
 3. `actions/setup-node@v6` — Node 24.x with npm cache.
@@ -306,18 +311,18 @@ Steps:
    `npx gh-pages -d dist -m "Deploy GrandaFamilio site (<sha>)" -u ...` — pushes
    the new `gh-pages` commit.
 
-The workflow lives on `master`; it does not touch `origin` (upstream PeWu) —
-only the fork.
+The workflow lives on `grandafamilio` (the fork's default branch); it does not
+touch `origin` (upstream PeWu) — only the fork.
 
 ### Manual deploy
 
 - GitHub UI: **Actions → Deploy GrandaFamilio site → Run workflow** (branch
-  `master`).
+  `grandafamilio`).
 - CLI:
 
   ```bash
   gh workflow run pages-grandafamilio.yml \
-    --repo assanj/topola-viewer-assanj --ref master
+    --repo assanj/topola-viewer-assanj --ref grandafamilio
   gh run list --repo assanj/topola-viewer-assanj --workflow pages-grandafamilio.yml
   ```
 
@@ -326,9 +331,9 @@ branch (usually 1–2 minutes).
 
 ### Updating site data (`my.ged` and photos)
 
-`my.ged` and `pics/` live in the **`gh-pages`** branch only (not in `master`).
-The workflow reads them from the `_site_data` checkout and copies them into the
-new deploy. To change them:
+`my.ged` and `pics/` live in the **`gh-pages`** branch only (not in the source
+branches). The workflow reads them from the `_site_data` checkout and copies
+them into the new deploy. To change them:
 
 - edit/upload files in the `gh-pages` branch on GitHub (branch selector →
   `gh-pages` → **Add file → Upload files**), or
@@ -352,7 +357,7 @@ way; paths are case-sensitive on Pages/Linux.
 
 ### Customising the index
 
-Edit `pages/index.template.html` and commit to `master`. Keep the
+Edit `pages/index.template.html` and commit to `grandafamilio`. Keep the
 `{{ASSET_TAGS}}` placeholder — `pages/patch-index.mjs` replaces it with the
 built asset tags. Other important bits:
 
@@ -379,7 +384,7 @@ Expected page title: `GrandaFamilio — родословная`.
 
 ### Do / Don't
 
-- **Do** change code in `master` (or merge from
+- **Do** change code in `grandafamilio` (or merge from
   `feat/hosted-relative-media-paths`) and let the workflow deploy.
 - **Don't** edit `gh-pages` for code changes: the next deploy overwrites it.
   Only data (`my.ged`, `pics/`) is intended to be edited there.
@@ -388,8 +393,45 @@ Expected page title: `GrandaFamilio — родословная`.
   against the fork.
 - **Don't** remove the GA/`gtag` snippet from the template
   (`window.gtag is not a function` breaks loading).
-- **Don't** commit `my.ged`/`pics/` to `master` (repo bloat); they belong to
-  `gh-pages`.
+- **Don't** commit `my.ged`/`pics/` to the source branches (repo bloat); they
+  belong to `gh-pages`.
+
+## Syncing with upstream
+
+`master` mirrors `PeWu/topola-viewer:master` and contains **no fork commits**,
+so upstream can be pulled at any time without touching the fork's work:
+
+```bash
+# 1. Fast-forward the fork's master mirror to upstream
+git fetch origin master
+git switch master
+git merge --ff-only origin/master
+git push myfork master
+
+# 2. Merge the mirror into the integration branch (resolve conflicts if any)
+git switch grandafamilio
+git merge master
+git push myfork grandafamilio   # triggers the deploy workflow
+```
+
+Or run the helper script (same steps, aborts cleanly if the working tree is
+dirty and explains how to finish if a merge conflict occurs):
+
+```bash
+./scripts/sync-upstream.sh
+```
+
+- On GitHub, the **Sync fork** button on the fork's `master` branch performs
+  step 1 (that branch only ever fast-forwards).
+- Merge conflicts can only appear while merging `master` into `grandafamilio`,
+  for files modified by the fork: `src/menu/top_bar.tsx`, `src/intro.tsx`,
+  `src/changelog.tsx`, `src/translations/*.json`, `README.md`, `docs/*`,
+  `pages/*`, `.github/workflows/pages-grandafamilio.yml`,
+  `scripts/sync-upstream.sh` (if present). Fork work is never overwritten by the
+  sync itself.
+- If PR #371 is merged upstream, the next sync brings the same feature into
+  `grandafamilio` via upstream; the `feat/hosted-relative-media-paths` branch
+  can then be deleted.
 
 ## Upstream PR #371 — relative media paths
 
@@ -574,7 +616,8 @@ AI agent resuming work on that machine):
 
 - Repository:
   `/home/user/Documents/projects/gedcoms/topola-viewer/4/topola-viewer-assanj`
-  (branch `master`; PR work happens on `feat/hosted-relative-media-paths`).
+  (branch `grandafamilio`; `master` mirrors upstream; PR work happens on
+  `feat/hosted-relative-media-paths`).
 - Staged static site:
   `/home/user/Documents/projects/gedcoms/topola-viewer/4/topola-viewer-assanj-pages`
   (rebuilt by `deploy-pages.sh`).

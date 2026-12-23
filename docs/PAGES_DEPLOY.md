@@ -12,13 +12,15 @@ resolving relative media paths is submitted upstream as
 
 | Path / branch                               | Purpose                                                                                                                                                             |
 | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `master`                                    | Buildable fork state: upstream code + relative media path fix + GitHub Pages deployment tooling.                                                                    |
+| `master`                                    | Clean mirror of `PeWu/topola-viewer:master` (fast-forward syncs only; no fork commits).                                                                             |
+| `grandafamilio`                             | Integration/deploy branch: `master` + PR #371 + GrandaFamilio UI/Pages tooling/docs. Default branch; this is what the deploy workflow builds.                       |
 | `feat/hosted-relative-media-paths`          | Feature branch for PR #371 (kept separate from the deployment tooling).                                                                                             |
 | `gh-pages`                                  | Published site: `index.html`, `assets/`, `my.ged`, `pics/`, `.nojekyll`. It also stores the site data (`my.ged`, `pics/`) that the workflow reuses on every deploy. |
 | `pages/index.template.html`                 | Custom GrandaFamilio HTML shell: title, meta tags, Google Analytics (`G-32GXR2WF6S777`), Yandex.Metrika (`95582540`), loading screen.                               |
 | `pages/patch-index.mjs`                     | Replaces the stock Topola `index.html` with the template and injects the hashed Vite asset tags (`./assets/...`).                                                   |
 | `pages/favicon.png`, `pages/favicon.svg`    | GrandaFamilio favicons.                                                                                                                                             |
 | `.github/workflows/pages-grandafamilio.yml` | GitHub Actions workflow that builds and publishes the site.                                                                                                         |
+| `scripts/sync-upstream.sh`                  | Helper: fast-forward `master` from upstream, merge it into `grandafamilio`, push (triggers deploy).                                                                 |
 | `src/`                                      | Topola Viewer source code.                                                                                                                                          |
 
 ## Local Development
@@ -68,17 +70,17 @@ Notes:
 
 Deployment is done by GitHub Actions:
 
-- **Automatically** on every push to `master`.
+- **Automatically** on every push to `grandafamilio`.
 - **Manually** via _Actions → Deploy GrandaFamilio site → Run workflow_, or:
 
 ```bash
 gh workflow run pages-grandafamilio.yml \
-  --repo assanj/topola-viewer-assanj --ref master
+  --repo assanj/topola-viewer-assanj --ref grandafamilio
 ```
 
 The workflow:
 
-1. Checks out the source (`master`).
+1. Checks out the source (`grandafamilio`).
 2. Checks out the current `gh-pages` branch into `_site_data/` to keep the site
    data (`my.ged`, `pics/`).
 3. Runs `npm ci` and `npm run build` with `VITE_STATIC_URL=my.ged`.
@@ -90,10 +92,30 @@ The workflow:
 GitHub Pages is configured in _Settings → Pages_ with source _Deploy from a
 branch → `gh-pages` / (root)_.
 
+## Syncing with Upstream
+
+`master` is a clean mirror of `PeWu/topola-viewer:master`; fork changes live
+only on `grandafamilio` (and PR branches). To pull upstream changes without
+losing fork work:
+
+```bash
+git fetch origin master
+git switch master
+git merge --ff-only origin/master
+git push myfork master
+git switch grandafamilio
+git merge master          # resolve conflicts here if any
+git push myfork grandafamilio   # triggers deploy
+```
+
+`./scripts/sync-upstream.sh` performs the same steps. Conflicts are only
+possible in files modified by the fork; `master` itself is never modified by
+fork work.
+
 ## Updating Data (GED and Photos)
 
-`my.ged` and the `pics/` folder live in the `gh-pages` branch (not in `master`).
-To update them:
+`my.ged` and the `pics/` folder live in the `gh-pages` branch (not in the source
+branches). To update them:
 
 - upload the files to the `gh-pages` branch via the GitHub UI (_Add file →
   Upload files_), or
